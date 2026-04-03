@@ -1,0 +1,109 @@
+<div class="modal-backdrop" (click)="onBackdropClick($event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title">Create Task</h2>
+      <button class="close-btn" (click)="close.emit()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <form (ngSubmit)="onSubmit()" class="modal-body">
+      <!-- Title -->
+      <div class="field">
+        <label class="field-label" for="title">Title <span class="required">*</span></label>
+        <input
+          id="title"
+          type="text"
+          class="field-input"
+          placeholder="What needs to be done?"
+          [(ngModel)]="title"
+          name="title"
+          autofocus
+        />
+      </div>
+
+      <!-- Description -->
+      <div class="field">
+        <label class="field-label" for="desc">Description</label>
+        <textarea
+          id="desc"
+          class="field-textarea"
+          placeholder="Add more detail..."
+          [(ngModel)]="description"
+          name="description"
+          rows="3"
+        ></textarea>
+      </div>
+
+      <!-- Priority & Due Date row -->
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label" for="priority">Priority</label>
+          <select id="priority" class="field-select" [(ngModel)]="priority" name="priority">
+            <option value="low">Low</option>
+            <option value="normal">Normal</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="dueDate">Due Date</label>
+          <input
+            id="dueDate"
+            type="date"
+            class="field-input"
+            [(ngModel)]="dueDate"
+            name="dueDate"
+          />
+        </div>
+      </div>
+
+      <!-- Assignees -->
+      @if (teamService.members().length > 0) {
+        <div class="field">
+          <label class="field-label">Assignees</label>
+          <div class="chip-list">
+            @for (member of teamService.members(); track member.id) {
+              <button
+                type="button"
+                class="chip"
+                [class.selected]="selectedAssignees().includes(member.id)"
+                (click)="toggleAssignee(member.id)"
+              >
+                <span class="chip-dot" [style.background-color]="member.avatar_color"></span>
+                {{ member.name }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Labels -->
+      @if (labelService.labels().length > 0) {
+        <div class="field">
+          <label class="field-label">Labels</label>
+          <div class="chip-list">
+            @for (label of labelService.labels(); track label.id) {
+              <button
+                type="button"
+                class="chip"
+                [class.selected]="selectedLabels().includes(label.id)"
+                (click)="toggleLabel(label.id)"
+              >
+                <span class="chip-dot" [style.background-color]="label.color"></span>
+                {{ label.name }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Actions -->
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" (click)="close.emit()">Cancel</button>
+        <button type="submit" class="btn-primary" [disabled]="!title.trim()">Create Task</button>
+      </div>
+    </form>
+  </div>
+</div>

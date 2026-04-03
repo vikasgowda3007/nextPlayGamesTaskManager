@@ -1,0 +1,77 @@
+@if (isLoading()) {
+  <div class="loading-screen">
+    <div class="loader"></div>
+    <p class="loading-text">Setting up your board...</p>
+  </div>
+} @else {
+  <app-header
+    (openCreateTask)="openCreateTask('todo')"
+    (openTeamPanel)="showTeamPanel.set(true)"
+    (searchChange)="searchQuery.set($event)"
+    (filterPriorityChange)="filterPriority.set($event)"
+    (filterAssigneeChange)="filterAssignee.set($event)"
+    (filterLabelChange)="filterLabel.set($event)"
+  />
+
+  <div class="board-container">
+    @if (taskService.loading()) {
+      <div class="board-loading">
+        <div class="skeleton-columns">
+          @for (col of columns; track col.status) {
+            <div class="skeleton-column">
+              <div class="skeleton-header"></div>
+              <div class="skeleton-card"></div>
+              <div class="skeleton-card short"></div>
+            </div>
+          }
+        </div>
+      </div>
+    } @else {
+      <div class="board">
+        @for (col of columns; track col.status) {
+          <app-column
+            [status]="col.status"
+            [title]="col.title"
+            [color]="col.color"
+            [bgColor]="col.bgColor"
+            [tasks]="filteredTasksByStatus()[col.status]"
+            [connectedTo]="connectedDropLists"
+            (addTask)="openCreateTask($event)"
+            (openTaskDetail)="openTaskDetail($event)"
+            (dropped)="onDrop($event)"
+          />
+        }
+      </div>
+    }
+  </div>
+
+  <!-- Error banner -->
+  @if (taskService.error()) {
+    <div class="error-banner">
+      <span>{{ taskService.error() }}</span>
+      <button class="error-dismiss" (click)="taskService.error.set(null)">Dismiss</button>
+    </div>
+  }
+
+  <!-- Modals & Panels -->
+  @if (showCreateTask()) {
+    <app-create-task
+      [defaultStatus]="createTaskStatus()"
+      (close)="showCreateTask.set(false)"
+      (create)="onCreateTask($event)"
+    />
+  }
+
+  @if (selectedTask()) {
+    <app-task-detail
+      [task]="selectedTask()!"
+      (close)="closeTaskDetail()"
+    />
+  }
+
+  @if (showTeamPanel()) {
+    <app-team (close)="showTeamPanel.set(false)" />
+  }
+
+  <app-toast />
+}

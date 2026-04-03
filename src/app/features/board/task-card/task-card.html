@@ -1,0 +1,38 @@
+<div class="task-card" (click)="onClick()">
+  <!-- Labels -->
+  @if (task().labels && task().labels!.length > 0) {
+    <div class="card-labels">
+      @for (label of task().labels; track label.id) {
+        <app-label-badge [name]="label.name" [color]="label.color" />
+      }
+    </div>
+  }
+
+  <!-- Title -->
+  <h4 class="card-title">{{ task().title }}</h4>
+
+  <!-- Description preview -->
+  @if (task().description) {
+    <p class="card-description">{{ task().description }}</p>
+  }
+
+  <!-- Footer: metadata -->
+  <div class="card-footer">
+    <div class="card-meta">
+      <app-priority-badge [priority]="task().priority" />
+      <app-due-date-badge [dueDate]="task().due_date" />
+    </div>
+
+    <!-- Assignees -->
+    @if (task().assignees && task().assignees!.length > 0) {
+      <div class="card-assignees">
+        @for (assignee of task().assignees!.slice(0, 3); track assignee.id) {
+          <app-avatar [name]="assignee.name" [color]="assignee.avatar_color" [size]="24" />
+        }
+        @if (task().assignees!.length > 3) {
+          <span class="more-assignees">+{{ task().assignees!.length - 3 }}</span>
+        }
+      </div>
+    }
+  </div>
+</div>

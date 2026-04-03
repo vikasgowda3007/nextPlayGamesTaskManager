@@ -1,0 +1,150 @@
+@use '../../../styles/variables' as *;
+@use '../../../styles/mixins' as *;
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 $space-6;
+  height: $header-height;
+  background: white;
+  border-bottom: 1px solid $border-color;
+  flex-shrink: 0;
+  gap: $space-4;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: $space-6;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  color: $indigo-500;
+}
+
+.app-title {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: $gray-900;
+  margin: 0;
+}
+
+.stats {
+  display: flex;
+  gap: $space-4;
+
+  @include responsive-mobile {
+    display: none;
+  }
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: $radius-sm;
+  background: $gray-50;
+}
+
+.stat-value {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  color: $gray-800;
+}
+
+.stat-label {
+  font-size: $font-size-xs;
+  color: $gray-500;
+}
+
+.stat-progress .stat-value { color: $status-in-progress; }
+.stat-done .stat-value { color: $status-done; }
+.stat-overdue {
+  background: #fef2f2;
+  .stat-value { color: $danger; }
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+}
+
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  @include responsive-mobile {
+    display: none;
+  }
+}
+
+.search-icon {
+  position: absolute;
+  left: 10px;
+  color: $gray-400;
+  pointer-events: none;
+}
+
+.search-input {
+  @include input-base;
+  padding-left: 34px;
+  width: 200px;
+  height: 36px;
+  font-size: $font-size-sm;
+}
+
+.filters {
+  display: flex;
+  gap: $space-2;
+
+  @include responsive-tablet {
+    display: none;
+  }
+}
+
+.filter-select {
+  @include input-base;
+  height: 36px;
+  width: auto;
+  min-width: 120px;
+  font-size: $font-size-xs;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' xmlns='http://www.w3.org/2000/svg'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  padding-right: 28px;
+}
+
+.btn-icon {
+  @include button-reset;
+  @include flex-center;
+  width: 36px;
+  height: 36px;
+  border-radius: $radius-md;
+  color: $gray-500;
+  border: 1px solid $border-color;
+  transition: all $transition-fast;
+
+  &:hover {
+    background: $gray-50;
+    border-color: $border-color-hover;
+    color: $gray-700;
+  }
+}
+
+.btn-primary {
+  @include button-primary;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 $space-4;
+  white-space: nowrap;
+}

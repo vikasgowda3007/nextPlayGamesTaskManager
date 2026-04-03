@@ -1,0 +1,110 @@
+<div class="modal-backdrop" (click)="onBackdropClick($event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title">Manage Team & Labels</h2>
+      <button class="close-btn" (click)="close.emit()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab" [class.active]="activeTab() === 'members'" (click)="activeTab.set('members')">
+        Team Members
+      </button>
+      <button class="tab" [class.active]="activeTab() === 'labels'" (click)="activeTab.set('labels')">
+        Labels
+      </button>
+    </div>
+
+    <div class="modal-body">
+      @if (activeTab() === 'members') {
+        <!-- Add member form -->
+        <div class="add-form">
+          <input
+            type="text"
+            class="add-input"
+            placeholder="Member name"
+            [(ngModel)]="newMemberName"
+            (keydown.enter)="addMember()"
+          />
+          <div class="color-picker">
+            @for (color of avatarColors; track color) {
+              <button
+                class="color-swatch"
+                [style.background-color]="color"
+                [class.selected]="selectedColor === color"
+                (click)="selectedColor = color"
+              ></button>
+            }
+          </div>
+          <button class="btn-primary" (click)="addMember()" [disabled]="!newMemberName.trim()">
+            Add Member
+          </button>
+        </div>
+
+        <!-- Members list -->
+        <div class="item-list">
+          @for (member of teamService.members(); track member.id) {
+            <div class="item">
+              <app-avatar [name]="member.name" [color]="member.avatar_color" [size]="32" />
+              <span class="item-name">{{ member.name }}</span>
+              <button class="remove-btn" (click)="removeMember(member.id)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
+            </div>
+          } @empty {
+            <p class="empty-text">No team members yet. Add someone above.</p>
+          }
+        </div>
+      }
+
+      @if (activeTab() === 'labels') {
+        <!-- Add label form -->
+        <div class="add-form">
+          <input
+            type="text"
+            class="add-input"
+            placeholder="Label name (e.g. Bug, Feature)"
+            [(ngModel)]="newLabelName"
+            (keydown.enter)="addLabel()"
+          />
+          <div class="color-picker">
+            @for (color of labelColors; track color) {
+              <button
+                class="color-swatch"
+                [style.background-color]="color"
+                [class.selected]="selectedLabelColor === color"
+                (click)="selectedLabelColor = color"
+              ></button>
+            }
+          </div>
+          <button class="btn-primary" (click)="addLabel()" [disabled]="!newLabelName.trim()">
+            Add Label
+          </button>
+        </div>
+
+        <!-- Labels list -->
+        <div class="item-list">
+          @for (label of labelService.labels(); track label.id) {
+            <div class="item">
+              <span class="label-dot" [style.background-color]="label.color"></span>
+              <span class="item-name">{{ label.name }}</span>
+              <button class="remove-btn" (click)="removeLabel(label.id)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
+            </div>
+          } @empty {
+            <p class="empty-text">No labels yet. Create one above.</p>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>

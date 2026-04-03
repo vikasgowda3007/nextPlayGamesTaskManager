@@ -1,0 +1,179 @@
+<div class="panel-backdrop" (click)="onBackdropClick($event)">
+  <div class="panel">
+    <!-- Header -->
+    <div class="panel-header">
+      <h2 class="panel-title">Task Details</h2>
+      <div class="panel-actions">
+        <button class="btn-ghost btn-danger" (click)="deleteTask()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+          </svg>
+        </button>
+        <button class="btn-ghost" (click)="close.emit()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <!-- Title & Description -->
+      <div class="detail-section">
+        @if (isEditing()) {
+          <input
+            type="text"
+            class="edit-title"
+            [(ngModel)]="editTitle"
+            placeholder="Task title"
+          />
+          <textarea
+            class="edit-description"
+            [(ngModel)]="editDescription"
+            placeholder="Add a description..."
+            rows="3"
+          ></textarea>
+          <div class="edit-row">
+            <div class="edit-field">
+              <label class="edit-label">Priority</label>
+              <select class="edit-select" [(ngModel)]="editPriority">
+                <option value="low">Low</option>
+                <option value="normal">Normal</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+            <div class="edit-field">
+              <label class="edit-label">Due Date</label>
+              <input type="date" class="edit-input" [(ngModel)]="editDueDate" />
+            </div>
+          </div>
+          <div class="edit-actions">
+            <button class="btn-secondary" (click)="isEditing.set(false)">Cancel</button>
+            <button class="btn-primary" (click)="saveChanges()">Save</button>
+          </div>
+        } @else {
+          <div class="task-title-row">
+            <h3 class="task-title">{{ task().title }}</h3>
+            <button class="btn-ghost" (click)="isEditing.set(true)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+              </svg>
+            </button>
+          </div>
+          @if (task().description) {
+            <p class="task-description">{{ task().description }}</p>
+          } @else {
+            <p class="task-description empty">No description</p>
+          }
+          <div class="task-meta">
+            <app-priority-badge [priority]="task().priority" />
+            <app-due-date-badge [dueDate]="task().due_date" />
+          </div>
+        }
+      </div>
+
+      <!-- Assignees -->
+      <div class="detail-section">
+        <h4 class="section-title">Assignees</h4>
+        <div class="chip-list">
+          @for (member of teamService.members(); track member.id) {
+            <button
+              class="chip"
+              [class.selected]="isAssigned(member.id)"
+              (click)="toggleAssignee(member.id)"
+            >
+              <app-avatar [name]="member.name" [color]="member.avatar_color" [size]="20" />
+              {{ member.name }}
+            </button>
+          } @empty {
+            <p class="empty-text">No team members yet</p>
+          }
+        </div>
+      </div>
+
+      <!-- Labels -->
+      <div class="detail-section">
+        <h4 class="section-title">Labels</h4>
+        <div class="chip-list">
+          @for (label of labelService.labels(); track label.id) {
+            <button
+              class="chip"
+              [class.selected]="hasLabel(label.id)"
+              (click)="toggleLabel(label.id)"
+            >
+              <span class="chip-dot" [style.background-color]="label.color"></span>
+              {{ label.name }}
+            </button>
+          } @empty {
+            <p class="empty-text">No labels yet</p>
+          }
+        </div>
+      </div>
+
+      <!-- Tabs: Comments / Activity -->
+      <div class="tabs">
+        <button
+          class="tab"
+          [class.active]="activeTab() === 'comments'"
+          (click)="activeTab.set('comments')"
+        >
+          Comments
+        </button>
+        <button
+          class="tab"
+          [class.active]="activeTab() === 'activity'"
+          (click)="activeTab.set('activity')"
+        >
+          Activity
+        </button>
+      </div>
+
+      @if (activeTab() === 'comments') {
+        <div class="comments-section">
+          <div class="comments-list">
+            @for (comment of comments(); track comment.id) {
+              <div class="comment">
+                <div class="comment-header">
+                  <span class="comment-author">Guest</span>
+                  <span class="comment-time">{{ timeAgo(comment.created_at) }}</span>
+                </div>
+                <p class="comment-body">{{ comment.content }}</p>
+              </div>
+            } @empty {
+              <p class="empty-text">No comments yet</p>
+            }
+          </div>
+          <div class="comment-input">
+            <input
+              type="text"
+              class="comment-field"
+              placeholder="Write a comment..."
+              [(ngModel)]="newComment"
+              (keydown.enter)="addComment()"
+            />
+            <button class="btn-primary btn-sm" (click)="addComment()" [disabled]="!newComment.trim()">
+              Send
+            </button>
+          </div>
+        </div>
+      }
+
+      @if (activeTab() === 'activity') {
+        <div class="activity-section">
+          @for (activity of activities(); track activity.id) {
+            <div class="activity-item">
+              <div class="activity-dot"></div>
+              <div class="activity-content">
+                <p class="activity-message">{{ formatActivityMessage(activity) }}</p>
+                <span class="activity-time">{{ timeAgo(activity.created_at) }}</span>
+              </div>
+            </div>
+          } @empty {
+            <p class="empty-text">No activity yet</p>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>
